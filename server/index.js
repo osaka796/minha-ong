@@ -98,6 +98,92 @@ app.post("/api/animais", async (req, res) => {
 });
 
 // ===============================
+// EDITAR ANIMAL
+// ===============================
+app.put("/api/animais/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const { nome, especie, raca, sexo, idade_aproximada, porte, status, descricao } = req.body;
+
+    if (!nome || !especie) {
+      return res.status(400).json({
+        mensagem: "Nome e espécie são obrigatórios.",
+      });
+    }
+
+    const [resultado] = await db.query(
+      `UPDATE animal SET
+        nome = ?,
+        especie = ?,
+        raca = ?,
+        sexo = ?,
+        idade_aproximada = ?,
+        porte = ?,
+        status = ?,
+        descricao = ?
+      WHERE id_animal = ?`,
+      [
+        nome,
+        especie,
+        raca || null,
+        sexo || null,
+        idade_aproximada || null,
+        porte || null,
+        status || "Disponível",
+        descricao || null,
+        id,
+      ],
+    );
+
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({
+        mensagem: "Animal não encontrado.",
+      });
+    }
+
+    res.json({
+      mensagem: "Animal atualizado com sucesso!",
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      mensagem: "Erro ao atualizar animal.",
+      erro: error.message,
+    });
+  }
+});
+
+// ===============================
+// EXCLUIR ANIMAL
+// ===============================
+app.delete("/api/animais/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [resultado] = await db.query("DELETE FROM animal WHERE id_animal = ?", [id]);
+
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({
+        mensagem: "Animal não encontrado.",
+      });
+    }
+
+    res.json({
+      mensagem: "Animal excluído com sucesso!",
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      mensagem: "Erro ao excluir animal.",
+      erro: error.message,
+    });
+  }
+});
+
+// ===============================
 // INICIAR SERVIDOR
 // ===============================
 app.listen(PORT, () => {
